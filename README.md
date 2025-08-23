@@ -1,11 +1,11 @@
-# Exemplo do Provider
+# Exemplo do GetX
 
-## Aplicativo para exemplificar a utilização do Provider
+## Aplicativo para exemplificar a utilização do GetX
 
 ## ️ Tecnologias Utilizadas
 
 - Flutter
-- Provider
+- GetX
 - HTTP
 - Mockito (Testes serão implementados posteriormente)
 
