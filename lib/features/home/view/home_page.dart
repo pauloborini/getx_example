@@ -22,15 +22,11 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  late HomeStore store;
+  final store = Get.find<HomeStore>();
 
   @override
   void initState() {
     super.initState();
-    // Usa Get.find para recuperar o store do GetX
-    store = Get.find<HomeStore>();
-
-    // Listen to error messages usando GetX
     ever(store.errorMessageStream, (String? errorMessage) {
       if (errorMessage != null && errorMessage.isNotEmpty) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -45,7 +41,6 @@ class _HomePageState extends State<HomePage> {
         });
       }
     });
-
     WidgetsBinding.instance.addPostFrameCallback((timestamp) async {
       await _setupConfigs();
     });
@@ -57,92 +52,88 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<HomeStore>(
-      builder: (controller) {
-        return Scaffold(
-          backgroundColor: context.colors.primary,
-          appBar: HomeAppBar(
-            store: store,
+    return Scaffold(
+      backgroundColor: context.colors.primary,
+      appBar: HomeAppBar(
+        store: store,
+      ),
+      body: Column(
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: 60.height, minHeight: 60.height),
+            child: PageView(
+              controller: store.pageController,
+              physics: const NeverScrollableScrollPhysics(),
+              scrollDirection: Axis.vertical,
+              reverse: true,
+              children: [
+                HeaderGoNowWidget(
+                  store: store,
+                ),
+                HeaderGoAnotherDayWidget(
+                  store: store,
+                ),
+              ],
+            ),
           ),
-          body: Column(
-            children: [
-              ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: 60.height, minHeight: 60.height),
-                child: PageView(
-                  controller: store.pageController,
-                  physics: const NeverScrollableScrollPhysics(),
-                  scrollDirection: Axis.vertical,
-                  reverse: true,
-                  children: [
-                    HeaderGoNowWidget(
-                      store: store,
-                    ),
-                    HeaderGoAnotherDayWidget(
-                      store: store,
-                    ),
-                  ],
-                ),
+          Container(
+            width: double.maxFinite,
+            decoration: BoxDecoration(
+              color: context.colors.neutralShade100,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(16.adaptive),
+                topRight: Radius.circular(16.adaptive),
               ),
-              Container(
-                width: double.maxFinite,
-                decoration: BoxDecoration(
-                  color: context.colors.neutralShade100,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(16.adaptive),
-                    topRight: Radius.circular(16.adaptive),
+            ),
+            child: Column(
+              children: [
+                SizedBox(height: 12.height),
+                FilterWidget(store: store),
+                LineDividerWidget(
+                  firstPadding: 12.height,
+                  secondPadding: 0,
+                ),
+              ],
+            ),
+          ),
+          Obx(
+            () => !store.screenLoaded.value
+                ? const Expanded(
+                    child: SkeletonGoNowWidget(),
+                  )
+                : Expanded(
+                    child: GoNowBody(
+                      store: store,
+                    ),
                   ),
-                ),
-                child: Column(
-                  children: [
-                    SizedBox(height: 12.height),
-                    FilterWidget(store: store),
-                    LineDividerWidget(
-                      firstPadding: 12.height,
-                      secondPadding: 0,
-                    ),
-                  ],
-                ),
+          ),
+        ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: 16.height),
+        child: FloatingActionButton.extended(
+          elevation: 2,
+          backgroundColor: context.colors.neutralWhite,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100.adaptive)),
+          label: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                PhosphorIconsRegular.mapTrifold,
+                color: context.colors.primary,
+                size: 24.icon,
               ),
-              Obx(
-                () => !store.screenLoaded.value
-                    ? const Expanded(
-                        child: SkeletonGoNowWidget(),
-                      )
-                    : Expanded(
-                        child: GoNowBody(
-                          store: store,
-                        ),
-                      ),
+              SizedBox(width: 8.width),
+              Text(
+                'mapa',
+                style: context.textStyles.bodyTextMedium,
               ),
             ],
           ),
-          floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-          floatingActionButton: Padding(
-            padding: EdgeInsets.only(bottom: 16.height),
-            child: FloatingActionButton.extended(
-              elevation: 2,
-              backgroundColor: context.colors.neutralWhite,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100.adaptive)),
-              label: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    PhosphorIconsRegular.mapTrifold,
-                    color: context.colors.primary,
-                    size: 24.icon,
-                  ),
-                  SizedBox(width: 8.width),
-                  Text(
-                    'mapa',
-                    style: context.textStyles.bodyTextMedium,
-                  ),
-                ],
-              ),
-              onPressed: () {},
-            ),
-          ),
-        );
-      },
+          onPressed: () {},
+        ),
+      ),
     );
   }
 }
