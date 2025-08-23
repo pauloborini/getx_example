@@ -88,7 +88,7 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               children: [
                 SizedBox(height: 12.height),
-                FilterWidget(store: store),
+                const FilterWidget(),
                 LineDividerWidget(
                   firstPadding: 12.height,
                   secondPadding: 0,
@@ -101,10 +101,8 @@ class _HomePageState extends State<HomePage> {
                 ? const Expanded(
                     child: SkeletonGoNowWidget(),
                   )
-                : Expanded(
-                    child: GoNowBody(
-                      store: store,
-                    ),
+                : const Expanded(
+                    child: GoNowBody(),
                   ),
           ),
         ],

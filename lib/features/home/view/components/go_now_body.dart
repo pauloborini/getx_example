@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:motels/core/helpers/extensions/responsive_extension.dart';
 import 'package:motels/core/ui/styles/colors_app.dart';
 import 'package:motels/features/home/store/home_store.dart';
 import 'package:motels/features/home/view/components/motel_carrousel_item/motel_carrousel_item.dart';
 
-class GoNowBody extends StatelessWidget {
-  final HomeStore store;
+class GoNowBody extends StatefulWidget {
+  const GoNowBody({super.key});
 
-  const GoNowBody({super.key, required this.store});
+  @override
+  State<GoNowBody> createState() => _GoNowBodyState();
+}
+
+class _GoNowBodyState extends State<GoNowBody> {
+  final store = Get.find<HomeStore>();
 
   @override
   Widget build(BuildContext context) {
@@ -28,11 +34,15 @@ class GoNowBody extends StatelessWidget {
           },
           itemBuilder: (context, index) {
             final motel = store.motelList[index];
-            return MotelCarrouselItem(
-              motel: motel,
-              isFavorite: store.favoriteTempList.contains(motel.name),
-              onFavoritePressed: () {
-                _toggleFavorite(motel.name);
+            return Obx(
+              () {
+                return MotelCarrouselItem(
+                  motel: motel,
+                  isFavorite: store.favoriteTempList.contains(motel.name),
+                  onFavoritePressed: () {
+                    _toggleFavorite(motel.name);
+                  },
+                );
               },
             );
           },

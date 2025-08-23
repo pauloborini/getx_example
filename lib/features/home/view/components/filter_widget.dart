@@ -8,10 +8,15 @@ import 'package:motels/features/home/store/home_store.dart';
 import 'package:motels/features/home/view/components/filter_item.dart';
 import 'package:motels/features/home/view/modals/filter_bottom_sheet.dart';
 
-class FilterWidget extends StatelessWidget {
-  final HomeStore store;
+class FilterWidget extends StatefulWidget {
+  const FilterWidget({super.key});
 
-  const FilterWidget({super.key, required this.store});
+  @override
+  State<FilterWidget> createState() => _FilterWidgetState();
+}
+
+class _FilterWidgetState extends State<FilterWidget> {
+  final store = Get.find<HomeStore>();
 
   @override
   Widget build(BuildContext context) {
@@ -49,27 +54,29 @@ class FilterWidget extends StatelessWidget {
                   ],
                 ),
                 SizedBox(width: 8.width),
-                Obx(
-                  () => SizedBox(
-                    height: 40.height,
-                    child: ListView.separated(
-                      shrinkWrap: true,
-                      scrollDirection: Axis.horizontal,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: store.itemsFilter.length,
-                      separatorBuilder: (context, index) {
-                        return SizedBox(width: 8.width);
-                      },
-                      itemBuilder: (context, index) {
-                        final filter = store.itemsFilter[index];
-                        return FilterItem(
-                          label: filter,
-                          isSelected: store.selectedFilter.contains(filter),
-                          isDisabled: !store.screenLoaded.value,
-                          onPressed: () => _setSelectedFilter(filter),
-                        );
-                      },
-                    ),
+                SizedBox(
+                  height: 40.height,
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    scrollDirection: Axis.horizontal,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: store.itemsFilter.length,
+                    separatorBuilder: (context, index) {
+                      return SizedBox(width: 8.width);
+                    },
+                    itemBuilder: (context, index) {
+                      final filter = store.itemsFilter[index];
+                      return Obx(
+                        () {
+                          return FilterItem(
+                            label: filter,
+                            isSelected: store.selectedFilter.contains(filter),
+                            isDisabled: !store.screenLoaded.value,
+                            onPressed: () => _setSelectedFilter(filter),
+                          );
+                        },
+                      );
+                    },
                   ),
                 ),
                 SizedBox(width: 16.width),
@@ -88,7 +95,7 @@ class FilterWidget extends StatelessWidget {
   void _showFilterSelectionModal(BuildContext context) {
     ModalHelper.showCustomModal(
       context: context,
-      child: FilterBottomSheet(store: store),
+      child: const FilterBottomSheet(),
     );
   }
 }
